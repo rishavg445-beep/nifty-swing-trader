@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>Nifty & Sensex Swing Trader | Self-Learning</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header class="header">
+    <div class="logo">
+      <span class="logo-mark">⚡</span>
+      <div>
+        <h1>Swing Edge</h1>
+        <p class="tagline">Nifty 50 • Sensex • Self-Learning</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btn-refresh" class="btn-icon" title="Refresh data">↻</button>
+      <button id="btn-theme" class="btn-icon" title="Toggle theme">☾</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Live Indices -->
+    <section class="card indices-card">
+      <div class="index-box" id="nifty-box">
+        <div class="index-name">NIFTY 50</div>
+        <div class="index-price" id="nifty-price">—</div>
+        <div class="index-change" id="nifty-change">—</div>
+      </div>
+      <div class="index-box" id="sensex-box">
+        <div class="index-name">SENSEX</div>
+        <div class="index-price" id="sensex-price">—</div>
+        <div class="index-change" id="sensex-change">—</div>
+      </div>
+      <div class="index-box small" id="vix-box">
+        <div class="index-name">INDIA VIX</div>
+        <div class="index-price" id="vix-price">—</div>
+      </div>
+    </section>
+
+    <!-- Regime Banner -->
+    <section class="card regime-card" id="regime-card">
+      <div class="regime-label">Market Regime</div>
+      <div class="regime-value" id="regime-value">Analysing…</div>
+      <div class="regime-desc" id="regime-desc">Fetching EMAs & price structure</div>
+    </section>
+
+    <!-- Strategy Signals -->
+    <section class="card">
+      <h2>Active Swing Signals</h2>
+      <div id="signals-list" class="signals-list">
+        <div class="empty">Loading signals…</div>
+      </div>
+    </section>
+
+    <!-- Market Drivers -->
+    <section class="card">
+      <h2>What Moves the Market</h2>
+      <div class="drivers-grid" id="drivers-grid">
+        <!-- filled by JS -->
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="card chart-card">
+      <h2>Live Charts (TradingView)</h2>
+      <div class="chart-tabs">
+        <button class="tab active" data-symbol="NSE:NIFTY">Nifty</button>
+        <button class="tab" data-symbol="BSE:SENSEX">Sensex</button>
+      </div>
+      <div class="tradingview-widget-container" id="tv-chart">
+        <div class="tradingview-widget-container__widget"></div>
+      </div>
+    </section>
+
+    <!-- Trade Journal + Learning -->
+    <section class="card">
+      <div class="section-header">
+        <h2>Trade Journal & Self-Learning</h2>
+        <button id="btn-add-trade" class="btn primary">+ Log Trade</button>
+      </div>
+      <div class="stats-row" id="learning-stats">
+        <div class="stat"><span class="stat-val" id="stat-winrate">—</span><span class="stat-label">Win Rate</span></div>
+        <div class="stat"><span class="stat-val" id="stat-expectancy">—</span><span class="stat-label">Expectancy (R)</span></div>
+        <div class="stat"><span class="stat-val" id="stat-trades">0</span><span class="stat-label">Closed</span></div>
+      </div>
+      <div id="journal-list" class="journal-list"></div>
+    </section>
+
+    <!-- Strategy Rules (collapsible) -->
+    <section class="card">
+      <details open>
+        <summary><h2>Strategy Rules (Swing Edge System)</h2></summary>
+        <div class="rules">
+          <h3>1. Regime Filter</h3>
+          <ul>
+            <li><strong>Bull</strong>: Nifty above rising 50 & 200 EMA → full size longs</li>
+            <li><strong>Neutral</strong>: between MAs → half size</li>
+            <li><strong>Bear</strong>: below falling 50/200 → cash / selective shorts only</li>
+          </ul>
+          <h3>2. Primary Setups</h3>
+          <ul>
+            <li><strong>EMA Pullback</strong>: Pullback to 20/21 EMA in uptrend + RSI 35-50 + bullish candle</li>
+            <li><strong>Weekly Pivot</strong>: Open above PP → buy pullback to PP, target R1</li>
+            <li><strong>Base Breakout</strong>: Tight 10-20 day base + volume expansion</li>
+          </ul>
+          <h3>3. Risk</h3>
+          <ul>
+            <li>Max 1% risk per trade (0.5% neutral)</li>
+            <li>Minimum 1.5–2R target, trail rest with 20-EMA</li>
+            <li>Hold typically 3–12 sessions</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <!-- Modal: Add Trade -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-content">
+      <h3>Log Swing Trade</h3>
+      <form id="trade-form">
+        <label>Index / Symbol
+          <select name="symbol" required>
+            <option value="NIFTY">Nifty 50</option>
+            <option value="SENSEX">Sensex</option>
+            <option value="BANKNIFTY">Bank Nifty</option>
+            <option value="OTHER">Other</option>
+          </select>
+        </label>
+        <label>Setup Type
+          <select name="setup" required>
+            <option value="ema_pullback">EMA Pullback</option>
+            <option value="weekly_pivot">Weekly Pivot</option>
+            <option value="base_breakout">Base Breakout</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+        <label>Direction
+          <select name="direction" required>
+            <option value="long">Long</option>
+            <option value="short">Short</option>
+          </select>
+        </label>
+        <div class="form-row">
+          <label>Entry <input type="number" step="0.01" name="entry" required /></label>
+          <label>Stop <input type="number" step="0.01" name="stop" required /></label>
+        </div>
+        <div class="form-row">
+          <label>Target / Exit <input type="number" step="0.01" name="exit" /></label>
+          <label>R Multiple <input type="number" step="0.1" name="r" placeholder="auto" /></label>
+        </div>
+        <label>Outcome
+          <select name="outcome">
+            <option value="open">Still Open</option>
+            <option value="win">Win</option>
+            <option value="loss">Loss</option>
+            <option value="be">Break-even</option>
+          </select>
+        </label>
+        <label>Notes <textarea name="notes" rows="2"></textarea></label>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="btn-cancel">Cancel</button>
+          <button type="submit" class="btn primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Educational tool only • Not financial advice • Data via public endpoints + TradingView widgets</p>
+    <p>Self-learning happens entirely in your browser (localStorage)</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
