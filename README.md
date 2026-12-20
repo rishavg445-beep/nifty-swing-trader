@@ -1,0 +1,1 @@
+# nifty-swing-trader
