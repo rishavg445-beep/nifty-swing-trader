@@ -1,6 +1,11 @@
 name: Refresh end-of-day market data
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/build_market_data.py"
+      - ".github/workflows/market-data.yml"
   schedule:
     - cron: "30 12 * * 1-5"
 permissions:
