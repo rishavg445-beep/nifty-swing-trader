@@ -8,6 +8,9 @@ on:
       - ".github/workflows/market-data.yml"
   schedule:
     - cron: "30 12 * * 1-5"
+concurrency:
+  group: market-data-refresh
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -15,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -25,5 +30,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add market-data.json
-          git diff --cached --quiet || git commit -m "chore: refresh end-of-day market data"
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: refresh end-of-day market data"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
